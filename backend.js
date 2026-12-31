@@ -31,6 +31,7 @@ const acts={
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]'),a=t&&t.dataset.a;
  if(!a||!Object.hasOwn(acts,a))return;
+ if(a==='cancel'&&!user)return;
  e.stopPropagation();
  if(a==='confirm'&&!user){say('Sign in to book');return go('login')}
  if(busy)return;busy=true;
