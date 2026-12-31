@@ -1,10 +1,8 @@
-# Turning on the backend
-1. Create a project at supabase.com.
-2. SQL Editor: run `supabase/schema.sql`.
-3. Paste the Project URL and anon key into `backend.js`.
-4. Authentication > URL Configuration: set Site URL to your deployed address.
+# Turning on Firebase
+1. console.firebase.google.com: create a project and add a Web app.
+2. Authentication > Sign-in method: enable Email/Password. Settings > Authorised domains: add utahf23.github.io.
+3. Firestore Database: create it in production mode, open Rules, paste `firestore.rules`, Publish.
+4. Put the web app config into FIREBASE_CONFIG in `backend.js`.
 
-With the keys blank, the app behaves as before. Once set: email sign-up, sign-in, password reset, and bookings saved per user.
-
-Not built yet: online payment, provider and admin dashboards, reviews, notifications, saved profiles/addresses in the database, support tickets, legal pages, PWA.
-Limits: one booking per category per hour; provider weekdays are checked only in the browser; the catalogue shown is still the one in index.html.
+Not built yet: online payment, provider and admin dashboards, reviews, notifications, saved profiles/addresses online, account deletion, maps, support tickets, legal pages, PWA.
+Limits: one booking per category per hour; cancelling deletes the booking; provider weekdays are checked only in the browser.

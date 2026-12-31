@@ -1,33 +1,28 @@
-// Fill these two from Supabase > Project Settings > API. The anon key is public by design; never put the service_role key here.
-const SUPABASE_URL='', SUPABASE_ANON_KEY='';
-if(SUPABASE_URL&&SUPABASE_ANON_KEY){
-const lib=document.createElement('script');
-lib.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-lib.onerror=()=>say('Could not reach the server');
-lib.onload=()=>{
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+// Paste the config object from Firebase > Project settings > Your apps > Web. It is safe to be public; firestore.rules protects the data.
+const FIREBASE_CONFIG=null;
+if(FIREBASE_CONFIG){
+const add=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=`https://www.gstatic.com/firebasejs/10.12.2/firebase-${n}-compat.js`;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+add('app').then(()=>Promise.all([add('auth'),add('firestore')])).then(()=>{
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth=firebase.auth(),col=firebase.firestore().collection('bookings');
 let user=null,busy=false;
 const load=async()=>{
- const{data,error}=await sb.from('bookings').select('*').neq('status','cancelled').order('created_at',{ascending:false});
- if(error)return say('Could not load bookings');
- d.books=data.map(o=>({id:o.id,c:o.category,items:o.service,total:o.total,day:o.day,h:o.hour,who:W[o.category][0],ad:o.address}));save();draw()};
+ try{const q=await col.where('uid','==',user.uid).get();
+  d.books=q.docs.map(x=>({...x.data(),id:x.id})).sort((m,n)=>(n.created?.seconds||0)-(m.created?.seconds||0))
+   .map(o=>({id:o.id,c:o.category,items:o.service,total:o.total,day:o.day,h:o.hour,who:W[o.category][0],ad:o.address}));save();draw()}
+ catch(x){say('Could not load bookings')}};
 P.login=()=>head('Account')+(user?`<p class="m">${esc(user.email)}</p>${b('signout','','Sign out','btn')}`:`<input id="em" type="email" placeholder="Email" aria-label="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password (8+ characters)" aria-label="Password" autocomplete="current-password">${b('signin','','Sign in','btn')}${b('signup','','Create account','btn')}<br>${b('forgot','','Forgot password?')}`);
-P.newpw=()=>head('New password')+`<input id="pw" type="password" aria-label="New password" autocomplete="new-password">${b('setpw','','Save password','btn')}`;
 const profile=P.profile;
 P.profile=()=>profile()+b('go','login',`${I['user-round']}<div>Account</div>${I['chevron-right']}`,'row');
-sb.auth.onAuthStateChange((ev,s)=>{user=s&&s.user;
- if(ev==='PASSWORD_RECOVERY')return setTimeout(()=>go('newpw'));
- if(ev==='SIGNED_OUT'){d.books=[];save();draw()}
- if(user&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(load)});
+auth.onAuthStateChanged(u=>{const left=user&&!u;user=u;if(u)load();else if(left){d.books=[];save();draw()}});
 const acts={
- signin:c=>sb.auth.signInWithPassword(c),
- signup:c=>sb.auth.signUp({...c,options:{emailRedirectTo:location.href}}),
- forgot:c=>sb.auth.resetPasswordForEmail(c.email,{redirectTo:location.href}),
- setpw:c=>sb.auth.updateUser({password:c.password}),
- signout:()=>sb.auth.signOut(),
- out:()=>sb.auth.signOut(),
- confirm:()=>sb.rpc('create_booking',{p_service:draft.items,p_day:draft.day,p_hour:draft.h,p_address:d.ads[d.a].join(', ')}),
- cancel:(c,v)=>sb.rpc('cancel_booking',{p_id:d.books[v].id})};
+ signin:c=>auth.signInWithEmailAndPassword(c.email,c.pw),
+ signup:async c=>{if(c.pw.length<8)throw Error('Use 8 or more characters');await auth.createUserWithEmailAndPassword(c.email,c.pw)},
+ forgot:c=>auth.sendPasswordResetEmail(c.email),
+ signout:()=>auth.signOut(),
+ out:()=>auth.signOut(),
+ confirm:()=>col.doc(`${draft.c}_${draft.day}_${draft.h}`).set({uid:user.uid,service:draft.items,category:draft.c,total:draft.total,day:draft.day,hour:draft.h,address:d.ads[d.a].join(', '),status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()}),
+ cancel:(c,v)=>col.doc(d.books[v].id).delete()};
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-a]'),a=t&&t.dataset.a;
  if(!a||!Object.hasOwn(acts,a))return;
@@ -35,17 +30,14 @@ document.addEventListener('click',async e=>{
  e.stopPropagation();
  if(a==='confirm'&&!user){say('Sign in to book');return go('login')}
  if(busy)return;busy=true;
- const c={email:(document.querySelector('#em')||{}).value,password:(document.querySelector('#pw')||{}).value};
+ const c={email:document.querySelector('#em')?.value.trim(),pw:document.querySelector('#pw')?.value};
  try{
-  const{data,error}=await acts[a](c,+t.dataset.v);
-  if(error)say(error.message);
-  else if(a==='confirm'){await load();hist=[['home']];v=['done'];draw()}
+  await acts[a](c,+t.dataset.v);
+  if(a==='confirm'){await load();hist=[['home']];v=['done'];draw()}
   else if(a==='cancel'){await load();say('Booking cancelled')}
-  else if(a==='signup'&&!data.session)say('Check your email to confirm');
   else if(a==='forgot')say('Reset link sent');
   else if(a==='out'){v=['out'];draw()}
   else{hist=[];v=['profile'];draw()}
- }catch(x){say('Network error. Try again.')}
+ }catch(x){say(a==='confirm'&&x.code==='permission-denied'?'That time is unavailable':x.message.replace('Firebase: ',''))}
  busy=false},true);
-draw()};
-document.head.appendChild(lib)}
+draw()}).catch(()=>say('Could not reach the server'))}
