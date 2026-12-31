@@ -128,4 +128,4 @@ const c=$('#t'+n);c.classList.add('off');setTimeout(()=>{c.innerHTML=cap(n);c.cl
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.track,.dots'))touched=Date.now()});
 setInterval(()=>{if(document.hidden||Date.now()-touched<6000)return;document.querySelectorAll('.track').forEach(el=>{const n=+el.dataset.n,len=el.children.length;el.scrollTo({left:(at[n]+1)%len*el.clientWidth,behavior:'smooth'})})},6000);
 draw();
-</script></body></html>
+</script><script src="backend.js"></script></body></html>
