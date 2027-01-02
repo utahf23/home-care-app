@@ -1,5 +1,5 @@
 // Paste Firebase web config here (Project settings > Your apps). Safe to be public; firestore.rules protects data.
-const FIREBASE_CONFIG=null;
+const FIREBASE_CONFIG={apiKey:"AIzaSyDmBGTaZuCUKctOaLtWAQg2paB2yyVYE4k",authDomain:"homecare-60ffa.firebaseapp.com",projectId:"homecare-60ffa",storageBucket:"homecare-60ffa.firebasestorage.app",messagingSenderId:"470159802107",appId:"1:470159802107:web:7fa91276284d9cd88aba5e"};
 let user=null,me={},prov=null,admin=false,provs=[],revs=[],jobs=[],users=[],all=[],step=1,ps={},pin=null,pinFor='home',map,pending=null,db,auth;
 const fb=(f,v,t,c='btn')=>`<button class="${c}" data-f="${f}" data-v="${esc(v)}">${t}</button>`;
 const inp=(id,ph,val='',type='text')=>`<input id="${id}" type="${type}" placeholder="${ph}" aria-label="${ph}" value="${esc(val)}">`;
