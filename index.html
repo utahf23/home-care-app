@@ -58,11 +58,11 @@ const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+Stri
 const nice=s=>new Date(s+'T12:00').toLocaleDateString('en-NG',{weekday:'short',day:'numeric',month:'short'});
 const clock=h=>(h%12||12)+':00 '+(h<12?'AM':'PM');
 const taken=(c,date,h)=>d.books.some(o=>o.c===c&&o.day===date&&o.h===h);
-let d={name:'Guest User',phone:'+234 801 234 5678',ads:[['GRA Phase 2','Port Harcourt, Rivers']],a:0,cart:[],books:[],pay:'Cash after service',note:true};
-try{Object.assign(d,JSON.parse(localStorage.getItem('homecare-ng')))}catch(e){}
+let d={name:'User',phone:'',ads:[['Set your location','Tap to choose']],a:0,cart:[],books:[],pay:'Cash after service',note:true};
+try{Object.assign(d,JSON.parse(localStorage.getItem('homecare-v2')))}catch(e){}
 let v=['home'],hist=[],q='',draft={};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),R=n=>'₦'+n.toLocaleString('en-NG');
-const save=()=>{try{localStorage.setItem('homecare-ng',JSON.stringify(d))}catch(e){}};
+const save=()=>{try{localStorage.setItem('homecare-v2',JSON.stringify(d))}catch(e){}};
 let tm;function say(t){$('#msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('#msg').textContent='',2200)}
 const b=(act,arg,html,cls='')=>`<button class="${cls}" data-a="${act}" data-v="${esc(arg)}">${html}</button>`;
 const head=t=>`<div class="top">${b('back','',I['chevron-left'],'round')}<h2>${t}</h2></div>`;
@@ -92,7 +92,7 @@ book:()=>head('Booking')+`<p class="m">${draft.items}, ${R(draft.total)}</p><br>
 review:()=>head('Review booking')+[['Services',draft.items],['When',draft.day&&nice(draft.day)+', '+clock(draft.h)],['Provider',W[draft.c][0]],['Address',esc(d.ads[d.a].join(', '))],['Payment',d.pay],['Total (includes visit fee)',R(draft.total)]].map(r=>`<div class="row"><div><small>${r[0]}</small><h3>${r[1]}</h3></div></div>`).join('')+b('confirm','','Confirm booking','btn'),
 done:()=>`<h2>Booking confirmed</h2><p class="m">${nice(draft.day)} at ${clock(draft.h)}</p>${b('tab','booked','View booked services','btn')}`,
 address:()=>head('Addresses')+b('gps','',I['locate-fixed']+'<div>Use my current location</div>','row')+d.ads.map((a,i)=>`<div class="row">${b('pick',i,`<h3>${esc(a[0])}</h3><small>${esc(a[1])}</small>`)}<div>${i==d.a?'<small>Selected</small>':''}</div>${d.ads.length>1?b('deladdr',i,'Remove'):''}</div>`).join('')+`<input id="an" placeholder="Area or house" aria-label="Area or house"><input id="ac" placeholder="City and state" aria-label="City and state">${b('addaddr','','Save address','btn')}`,
-payments:()=>{draft.pay=d.pay;return head('Payment methods')+chips('pay',['Cash after service','Bank transfer','Card after service'])+'<small>No online payment is taken in this prototype.</small>'},
+payments:()=>{draft.pay=d.pay;return head('Payment methods')+chips('pay',['Cash after service','Bank transfer','Card after service'])+'<small>Pay your service person directly.</small>'},
 help:()=>head('Help and support')+['How do I cancel?|Open Booked services and tap Cancel.','When do I pay?|After the service is done.','Can I change my address?|Yes, under Saved addresses.'].map(x=>x.split('|')).map(x=>`<div class="row"><div><h3>${x[0]}</h3><small>${x[1]}</small></div></div>`).join(''),
 settings:()=>head('Settings')+`<label>Name<input id="nm" value="${esc(d.name)}"></label><label>Phone<input id="ph" type="tel" value="${esc(d.phone)}"></label><label class="sum">Booking updates<input id="nt" type="checkbox" style="width:auto" ${d.note?'checked':''}></label>${b('savep','','Save changes','btn')}`,
 profile:()=>`<h2>Profile</h2><div class="row"><i class="round" style="background:#f3f3f2;font-style:normal">${esc(d.name[0])}</i><div><h3>${esc(d.name)}</h3><small>${esc(d.phone)}</small></div></div>`+[['address','map-pin','Saved addresses'],['booked','calendar','Booked services'],['payments','credit-card','Payment methods'],['help','circle-question-mark','Help and support'],['settings','settings','Settings']].map(r=>b('go',r[0],`${I[r[1]]}<div>${r[2]}</div>${I['chevron-right']}`,'row')).join('')+b('out','',`${I['log-out']}<div>Logout</div>`,'row'),
@@ -128,4 +128,4 @@ const c=$('#t'+n);c.classList.add('off');setTimeout(()=>{c.innerHTML=cap(n);c.cl
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.track,.dots'))touched=Date.now()});
 setInterval(()=>{if(document.hidden||Date.now()-touched<6000)return;document.querySelectorAll('.track').forEach(el=>{const n=+el.dataset.n,len=el.children.length;el.scrollTo({left:(at[n]+1)%len*el.clientWidth,behavior:'smooth'})})},6000);
 draw();
-</script></body></html>
+</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="app.js"></script></body></html>
