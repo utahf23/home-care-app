@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{db}/documents {
+  function signed() { return request.auth != null; }
+  function me(u) { return signed() && request.auth.uid == u; }
+  function admin() { return signed() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+  function menu() { return {'Full home deep clean':25000,'Kitchen cleaning':12000,'Switch and socket repair':5000,'Ceiling fan installation':10000,'Tap and leak repair':7000,'Furniture repair':15000,'Haircut at home':8000,'Relaxing massage':20000,'AC deep service':15000,'AC gas refill':35000,'3-seat sofa shampoo':18000,'5-seat sofa shampoo':28000,'One bathroom clean':10000,'Two bathroom clean':18000,'2 visit pest-control pack':30000}; }
+  match /admins/{u} { allow read: if me(u); }
+  match /users/{u} { allow read: if me(u) || admin(); allow create, update: if me(u); }
+  match /providers/{u} {
+   allow read: if signed();
+   allow create: if me(u) && request.resource.data.status == 'pending';
+   allow update: if admin() || (me(u) && request.resource.data.status == resource.data.status);
+  }
+  match /bookings/{id} {
+   allow read: if signed() && (resource.data.uid == request.auth.uid || resource.data.pid == request.auth.uid || admin());
+   allow create: if me(request.resource.data.uid) && request.resource.data.pid != request.auth.uid
+    && get(/databases/$(db)/documents/providers/$(request.resource.data.pid)).data.status == 'approved'
+    && request.resource.data.service in get(/databases/$(db)/documents/providers/$(request.resource.data.pid)).data.services
+    && request.resource.data.total == menu()[request.resource.data.service] + 1000
+    && request.resource.data.status == 'pending'
+    && id == request.resource.data.pid + '_' + request.resource.data.day + '_' + string(request.resource.data.hour);
+   allow update: if me(resource.data.pid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','providerPhone'])
+    && ((resource.data.status == 'pending' && request.resource.data.status == 'accepted') || (resource.data.status == 'accepted' && request.resource.data.status == 'done'));
+   allow delete: if signed() && resource.data.status != 'done' && (resource.data.uid == request.auth.uid || resource.data.pid == request.auth.uid);
+  }
+  match /reviews/{id} {
+   allow read: if signed();
+   allow create: if me(request.resource.data.uid)
+    && get(/databases/$(db)/documents/bookings/$(id)).data.uid == request.auth.uid
+    && get(/databases/$(db)/documents/bookings/$(id)).data.status == 'done'
+    && request.resource.data.pid == get(/databases/$(db)/documents/bookings/$(id)).data.pid
+    && request.resource.data.stars in [1,2,3,4,5];
+  }
+ }
+}
